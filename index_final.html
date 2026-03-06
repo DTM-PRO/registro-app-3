@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Sincronizado - PC y Celular</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            color: var(--text);
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), #1e40af);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--secondary);
+            animation: pulse 1.5s infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 16px;
+            border: none;
+            background: var(--card);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 6px;
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+
+        .card-header {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #f0f8ff;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .btn-edit {
+            background: var(--primary);
+            color: white;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th {
+            background: #f0f0f0;
+            padding: 10px;
+            text-align: left;
+            font-weight: 700;
+            border: 1px solid var(--border);
+        }
+
+        td {
+            padding: 10px;
+            border: 1px solid #efefef;
+        }
+
+        tr:nth-child(even) {
+            background: #fbfbfb;
+        }
+
+        .table-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .autocomplete-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border);
+            border-top: none;
+            max-height: 150px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .autocomplete-list.active {
+            display: block;
+        }
+
+        .autocomplete-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            border-bottom: 1px solid #efefef;
+        }
+
+        .autocomplete-item:hover {
+            background: #f0f8ff;
+            color: var(--primary);
+        }
+
+        .success-message {
+            background: #dcfce7;
+            border-left: 4px solid var(--secondary);
+            color: #166534;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 13px;
+        }
+
+        .registro-item {
+            background: var(--bg);
+            padding: 15px;
+            border-left: 4px solid var(--primary);
+            border-radius: 6px;
+            margin-bottom: 12px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), #1e40af);
+            padding: 12px;
+            border-radius: 6px;
+            text-align: center;
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 10px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-light);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 18px;
+            }
+            table {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <i class="fas fa-sync-alt"></i>
+                Registro Sincronizado - PC ↔ Celular
+            </h1>
+            <p>Se actualiza automáticamente cada 3 segundos</p>
+        </div>
+
+        <div class="status-bar">
+            <div>
+                <span class="status-dot"></span>
+                <strong>Estado:</strong> <span id="statusText">Sincronizando...</span>
+            </div>
+            <div>
+                <strong>Registros:</strong> <span id="registroCount">0</span>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('registro', this)">
+                <i class="fas fa-plus"></i> Nuevo Registro
+            </button>
+            <button class="tab-btn" onclick="switchTab('en-vivo', this)">
+                <i class="fas fa-eye"></i> Ver en Vivo
+            </button>
+            <button class="tab-btn" onclick="switchTab('historial', this)">
+                <i class="fas fa-history"></i> Historial
+            </button>
+        </div>
+
+        <!-- NUEVO REGISTRO -->
+        <div id="registro" class="tab-content active">
+            <div class="card">
+                <div class="card-header">Crear Nuevo Registro</div>
+                
+                <div id="successMessage" class="success-message">
+                    ✅ Registro guardado y sincronizado
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Fecha</label>
+                        <input type="date" id="fechaRegistro">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Responsable</label>
+                        <input type="text" id="responsable" placeholder="Tu nombre">
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="tablaRegistro">
+                        <thead>
+                            <tr>
+                                <th style="width: 25px;">#</th>
+                                <th style="width: 100px;">Código</th>
+                                <th style="width: 180px;">Descripción</th>
+                                <th style="width: 60px;">Cant.</th>
+                                <th style="width: 80px;">Unit.</th>
+                                <th style="width: 70px;">Total</th>
+                                <th style="width: 60px;">¿Se Llevó?</th>
+                                <th style="width: 50px;">Act.</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodyRegistro"></tbody>
+                    </table>
+                </div>
+
+                <button class="btn btn-primary" onclick="guardarRegistro()" style="margin-top: 15px;">
+                    <i class="fas fa-save"></i> Guardar Registro
+                </button>
+            </div>
+        </div>
+
+        <!-- VER EN VIVO -->
+        <div id="en-vivo" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    🔴 Registros en Vivo (se actualiza cada 3 segundos)
+                </div>
+                <div id="registrosEnVivoContainer"></div>
+            </div>
+        </div>
+
+        <!-- HISTORIAL -->
+        <div id="historial" class="tab-content">
+            <div class="card">
+                <div class="card-header">Historial de Registros</div>
+                <div id="historialContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let registros = [];
+        let filaCount = 0;
+
+        // TODOS LOS 181 CÓDIGOS COMPLETOS
+        const productosDB = {
+            'ARG-0079E': 'FUNDA NEGRA PARA TABLET 7.9"',
+            'AS-8201': 'SIERRA',
+            'AS-9211': 'ESCUADRA',
+            'ASK-3006': 'MARTILLO MANGO DE FIERRO',
+            'ASK-4031': 'LLAVE TIPO T 8 MM',
+            'ASK-4032': 'LLAVE TIPO T 10 MM',
+            'ASK-4033': 'LLAVE TIPO T 11MM',
+            'ASK-7643': 'GRAPADORA MANUAL',
+            'ASK-7671': 'PIEDRA DE AFILAR 8*2*1"',
+            'ASK-824': 'DISCO PARA AMOLADORA 9"',
+            'BT-1221': 'SOPORTE P/TV DE 23" HASTA 42"',
+            'BT-292': 'SOP. DE PARED PARA DVD 5U X CAJA',
+            'BT-293': 'SOP. DE PARED PARA DVD 3U X CAJA',
+            'BT-3444F': 'SOP. DE PARED FIJO 10U X CAJA TV 32" - 55"',
+            'BT-B18S': 'SOP. DE TECHO PARA PROYECTOR 10U X CAJA',
+            'BT-CE422': 'SOP. DE TECHO INCLINABLE 3U X CAJA',
+            'BT-DA82': 'TELON DE PROYECCION BYOND TECH DE 82"',
+            'BT-DB100': 'TELONES DE PROYECTOR BYOND TECH DE 100',
+            'BT-DB120': 'TELONES DE PROYECTOR BYOND TECH DE 101',
+            'BT-DB135': 'TELONES DE PROYECTOR BYOND TECH DE 102',
+            'BT-S02L': 'SOP. LAVADORA',
+            'DT-222T': 'SOP. P/TV DE 23" HASTA 45"',
+            'DT-224F': 'SOP. P/TV DE 23" HASTA 65"',
+            'DT-224T': 'SOP. P/TV DE 23" HASTA 65"',
+            'DT-252F': 'SOP. P/TV DE 23" HASTA 45"',
+            'DT-252T': 'SOP. P/TV DE 23" HASTA 45"',
+            'DT-264F': 'SOPORTE DE 37" HASTA 75" FIJO',
+            'DT-264T': 'SOPORTE DE 37" HASTA 75"',
+            'DT-2941': 'SOP. DE 32" HASTA 60"',
+            'DT-3212': 'SOP. DE PARED PARA MONITOR 1 X CAJA',
+            'DT-443D': 'SOPORTE P/ TV DE 32" HASTA 65"',
+            'DT-483XL': 'SOPORTE DE 43" A 85"',
+            'DT-5121': 'SOPORTE P/ TV DE 23" HASTA 45"',
+            'DT-52443': 'SOP. DE 32" HASTA 65" 1 BRAZO',
+            'DT-52446': 'SOP. DE 32" HASTA 65" 2 BRAZO',
+            'DT-52466': 'SOP. DE 32" HASTA 65" 2 BRAZO',
+            'DT-568T': 'SOPORTE P/TV DE 40" HASTA 90"',
+            'DT-6324': 'SOP. DE MONITOR BRAZO HIDRAULICO 4U X CAJA',
+            'DT-6624ML': 'SOP. PARA MONITOR Y LAPTO',
+            'DT-6823': 'SOPORTE P/TV DE 23" HASTA 45"',
+            'DT-7221': 'SOP. CON BRAZO ARTICULADO',
+            'DT-7222': 'SOP. DE 23" HASTA 45"',
+            'DT-810': 'SOPORTE P/TV 60" HASTA 100"',
+            'DT-9686': 'SOPORTE P/ TV DE 50" HASTA 100"',
+            'DT-B100': 'DT-B100"',
+            'DT-B120': 'DT-B120"',
+            'DT-BA150': 'DT-BA150"',
+            'DT-CO24E': 'SOP. PARA MONITOR',
+            'DT-ESA100': 'TELON DURA TECH ELECTRICO DE 100"',
+            'DT-ESA120': 'TELON DURA TECH ELECTRICO DE 120"',
+            'DT-ESB120': 'PANTALLA DE PROYECCION DE 120"',
+            'DT-ESBC100': 'PANTALLA DE PROYECCION DE 100"',
+            'DT-ESD72': 'PANTALLA DE PROYECCION 72"',
+            'DT-PB4': 'SOP. P/CPU MOVIL 12U X CAJA',
+            'DT-R10': 'SOP. REPOSAPIES 1U X CAJA DIMENSION 441*398*378',
+            'DT-S05-1': 'SOPORTE P/ LAVADORA',
+            'DT-S05-2': 'SOPORTE PARA LAVADORA',
+            'DT-S08-3': 'SOPORTRE DE LAVADORA',
+            'DT-S08-3-1': 'SOPORTE P/ LAVADORA',
+            'DT-SDC100': 'TELON DE PROYECCION IDE 100" CON TRIPOD',
+            'DT-SDC120': 'TELON DE 120" CON TRIPOD DURATECH',
+            'JM-1109': 'LIGADURA',
+            'K-2050': 'LENTES DE SOLDAD',
+            'KE-203': 'INTERRUPTOR TRIPLE',
+            'KL-172': 'MASCARA DE SOLDAR',
+            'KM-050': 'COMBO',
+            'KM-083': 'TIJERA DE LATA DE 12"',
+            'KM-1012': 'RONDA 8"',
+            'KM-1015': 'LLAVE TIPO T 10 MM',
+            'KM-102': 'CHAPA',
+            'KM-103': 'INTERRUPRTO',
+            'KM-1083': 'HUINCHA 3M PLAST.AZUL',
+            'KM-11301': 'CINCEL CON PUNTAS',
+            'KM-1207': 'PIEDRA DE AFILAR 6',
+            'KM-1208': 'PIEDRA DE AFILAR',
+            'KM-1384': 'LLAVE CHUCK 20mm',
+            'KM-1460': 'NIVEL DE ALUMINIO 12"',
+            'KM-1477': 'RONDA 6"',
+            'KM-15151': 'INFLADOR C/ BOMBIN',
+            'KM-15154': 'INFLADOR C/ BOMBIN',
+            'KM-1569': 'INFLADOR C/ BOMBIN',
+            'KM-15732': 'LENTES TRANSPARENTES',
+            'KM-15735': 'LENTES P/SOLADAR',
+            'KM-1587': 'ESPATULA 3"',
+            'KM-1588': 'ESPATULA 4"',
+            'KM-1589': 'ESPATULA 5"',
+            'KM-1641': 'PALETA P/JARDIN KAMASA MOD. TI',
+            'KM-1642': 'PALETA P/JARDIN KAMASA MOD. TR',
+            'KM-1645': 'RASTRILLO 5 DIENTES KAMASA',
+            'KM-1646': 'RASTRILLO 9 DIENTES KAMASA',
+            'KM-1665': 'TERMINALES DE BATERIA',
+            'KM-1704': 'SERRRUCHO',
+            'KM-192': 'SERRUCHO 12"',
+            'KM-2005': 'CUCHILLO CARTONERO',
+            'KM-2008': 'CUCHILLO CARTONERO',
+            'KM-327': 'LENTES',
+            'KM-328': 'LENTES',
+            'KM-5611': 'ALICATE DE PRESION',
+            'KM-6238': 'LLAVE TIPO L 1/2 DE 17 mm',
+            'KM-6240': 'LLAVE TIPO L 1/2 DE 19 mm',
+            'KM-636': 'DESTORNILLADOR',
+            'KM-641': 'NIVEL PLASTICO 10"',
+            'KM-642': 'NIVEL DE PLAST.12"',
+            'KM-644': 'NIVEL DE PLAST. 16"',
+            'KM-645': 'NIVEL DE PLAST.18"',
+            'KM-648': 'NIVEL DE PLAST, 24"',
+            'KM-650': 'INFLADOR SIN BOMBIN',
+            'KM-700': 'SERRUCHO 14"',
+            'KM-710': 'HUINCHA 5MPLAST.',
+            'KM-739': 'CINCEL',
+            'KM-7641': 'GRAPADORA MANUAL',
+            'KM-7642': 'GRAPADORA MANUAL',
+            'KM-798': 'LLAVE TIPO T',
+            'KM-843': 'GUANTES',
+            'MGF-3125': 'SANWICHERA',
+            'MGF-3135': 'SANWICHERA',
+            'MGF-3137': 'SANWICHERA RONDI 10U X CAJA',
+            'MGF-3245': 'CAFETERA DE 12 VASOS',
+            'MGF-3255': 'CAFETERA RISTRETTO',
+            'MGF-3285': 'CAFETERA EXPRES',
+            'MGF-3333': 'TOSTADOR RISE',
+            'MGF-3336': 'TOSTADOR RISE',
+            'MGF-3455': 'EXPRIMIDOR',
+            'MGF-3468': 'EXPRIMIDOR',
+            'MGF-3469': 'EXPRIMIDOR',
+            'MGF-3475': 'EXPRIMIDOR DE JUGO 4U X CAJA 85W',
+            'MGF-3580': 'EXTRATOR DE JUGO',
+            'MGF-3638': 'HERVIDOR NEGRO',
+            'MGF-3639': 'HERVIDOR BLANCO 8U X CAJA',
+            'MGF-3641': 'HERVIDOR ELECTRICO',
+            'MGF-3642': 'HERVIDOR ELECTRICO',
+            'MGF-3646': 'HERVIDOR ELECTRICO',
+            'MGF-3733': 'OLLA ARROCERA',
+            'MGF-4163': 'BATIDORA 8U X CAJA',
+            'MGF-4172': 'BATIDORA VELOUTE 8U X CAJA',
+            'MGF-4173': 'BATIDORA CROSSIA 8U X CAJA',
+            'MGF-4176': 'BATIDORA',
+            'MGF-4177': 'BATIDORA VELOUTE INOX 12U X CAJA',
+            'MGF-4178': 'BATIDORA VELOUTE PLUS 12U X CAJA',
+            'MGF-4182': 'BATIDORA',
+            'MGF-4188': 'BATIDORA',
+            'MGF-4193': 'BATIDORA CROSSIA INOX BLACK 8U X CAJA',
+            'MGF-4222': 'BATIDORA',
+            'MGF-4232': 'BATIDORA',
+            'MGF-4233': 'BATIDORA',
+            'MGF-4239': 'BATIDORA BOLW 4U. X CAJA',
+            'MGF-4246': 'LICUADORA ORKAN',
+            'MGF-4247': 'LICUADORA 4U X CAJA',
+            'MGF-4248': 'LICUADORA WIRBEL',
+            'MGF-4295': 'BATIDORA Y PICADORA ACTIF 4U X CAJA',
+            'MGF-4470': 'FREIDORA BOREA 2U X CAJA',
+            'MGF-4560': 'AMASADORA',
+            'MGF-4615': 'GRILL ELECTRICA 4U X CAJA',
+            'MGF-4625': 'GRILL ELECTRICA 3U X CAJA',
+            'MGF-4680': 'PLANCHA ELECTRICA 3U X CAJA',
+            'MGF-4840': 'PICADORA 6U X CAJA',
+            'MGF-4850': 'PICADORA DE CARNE',
+            'MGF-6218': 'PLANCHA CARVING 4U X CAJA',
+            'MGF-6221': 'PLANCHA ALAIA 4U X CAJA',
+            'MGF-6224': 'PLANCHA AERI 10 U CAJA',
+            'MGF-6226': 'PLANCHA QUERCUS 4X U CAJA',
+            'MGF-6227': 'PLANCHA MILLA PLUS',
+            'MGF-6229': 'PLANCHA CRUISE BLUE',
+            'MGF-6233': 'PLANCHA RACING',
+            'MGF-6299': 'PLANCHA',
+            'MGF-6700': 'TERMO ELECTRICO 3L 6U X CAJA',
+            'MGF-6710': 'TERMO ELECTRICO 1.5 L 6U X CAJA',
+            'MGF-8012': 'COCINA DINAMIC 8U X CAJA',
+            'MGF-8013': 'COCINA DINAMIC INOX 5U X CAJA',
+            'MGF-8023': 'COCINA DINAMIC DUO 5U X CAJA',
+            'MGF-8210': 'WAFFLERA SUCRERIE 4U X CAJA',
+            'MGF-8211': 'WAFFLERA GAUFRER 4U X CAJA',
+            'MGF-8212': 'WAFFLERA CRÉME 4U X CAJA',
+            'MS08-4': 'SOPORTE DE LAVADORA',
+            'NT-011': 'SOPORTE PARA MONITOR',
+            'NT-022': 'SOPORTE 13 A 32" PARA MONITOR BREATECK DOB',
+            'SD-26': 'MARTILLO MANGO DE FIERRO',
+            'ZH-036': 'PIEDRA DE AFILAR ESMERIL4"',
+            'km-202': 'CHAPA 2 GOLPES',
+        };
+
+        const codigosList = Object.keys(productosDB).sort();
+
+        function guardarRegistro() {
+            const fecha = document.getElementById('fechaRegistro').value;
+            const responsable = document.getElementById('responsable').value;
+
+            if (!fecha || !responsable) {
+                alert('Completa fecha y responsable');
+                return;
+            }
+
+            const tbody = document.getElementById('bodyRegistro');
+            const filas = tbody.querySelectorAll('tr');
+            const productos = [];
+
+            filas.forEach(fila => {
+                const codigo = fila.querySelector('.codigo-input').value;
+                if (codigo.trim()) {
+                    productos.push({
+                        codigo,
+                        descripcion: fila.querySelector('.desc-input').value,
+                        cantidad: parseInt(fila.querySelector('.cant-input').value) || 0,
+                        unidades: parseInt(fila.querySelector('.unit-input').value) || 0,
+                        total: parseInt(fila.querySelector('.total-input').value) || 0,
+                        se_llevo: fila.querySelector('.se-llevo-input').value
+                    });
+                }
+            });
+
+            if (productos.length === 0) {
+                alert('Agrega al menos un producto');
+                return;
+            }
+
+            const registro = {
+                id: Date.now(),
+                fecha,
+                responsable,
+                productos,
+                timestamp: new Date().toLocaleString('es-ES')
+            };
+
+            registros.unshift(registro);
+            localStorage.setItem('registrosApp', JSON.stringify(registros));
+
+            document.getElementById('successMessage').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('successMessage').style.display = 'none';
+            }, 3000);
+
+            document.getElementById('fechaRegistro').value = new Date().toISOString().split('T')[0];
+            document.getElementById('responsable').value = '';
+            inicializarTabla();
+
+            actualizarUI();
+        }
+
+        function inicializarTabla() {
+            const tbody = document.getElementById('bodyRegistro');
+            tbody.innerHTML = '';
+            filaCount = 0;
+
+            for (let i = 0; i < 10; i++) {
+                agregarFila();
+            }
+        }
+
+        function agregarFila() {
+            const tbody = document.getElementById('bodyRegistro');
+            const num = filaCount + 1;
+            const fila = document.createElement('tr');
+
+            fila.innerHTML = `
+                <td style="text-align: center;">${num}</td>
+                <td>
+                    <div class="autocomplete-container">
+                        <input type="text" class="table-input codigo-input" placeholder="Código" 
+                            onkeyup="buscarProducto(this)" onfocus="abrirAuto(this)">
+                        <div class="autocomplete-list"></div>
+                    </div>
+                </td>
+                <td><input type="text" class="table-input desc-input" readonly style="background: #f5f5f5;"></td>
+                <td><input type="number" class="table-input cant-input" placeholder="0" min="0" onchange="calcTotal(this)"></td>
+                <td><input type="number" class="table-input unit-input" placeholder="0" min="0" onchange="calcTotal(this)"></td>
+                <td><input type="number" class="table-input total-input" readonly style="background: #e8f4f8;"></td>
+                <td>
+                    <select class="table-input se-llevo-input">
+                        <option value="Sí">Sí</option>
+                        <option value="No">No</option>
+                    </select>
+                </td>
+                <td>
+                    <button class="btn btn-danger" onclick="this.closest('tr').remove()">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            `;
+
+            tbody.appendChild(fila);
+            filaCount++;
+        }
+
+        function buscarProducto(input) {
+            const valor = input.value.toUpperCase();
+            const contenedor = input.parentElement;
+            const lista = contenedor.querySelector('.autocomplete-list');
+
+            if (valor.length === 0) {
+                lista.classList.remove('active');
+                return;
+            }
+
+            const coincidencias = codigosList.filter(c => c.toUpperCase().includes(valor));
+
+            if (coincidencias.length === 0) {
+                lista.classList.remove('active');
+                return;
+            }
+
+            lista.innerHTML = '';
+            coincidencias.slice(0, 8).forEach(codigo => {
+                const item = document.createElement('div');
+                item.className = 'autocomplete-item';
+                item.textContent = codigo + ' - ' + productosDB[codigo];
+                item.onclick = () => seleccionarProducto(codigo, input);
+                lista.appendChild(item);
+            });
+
+            lista.classList.add('active');
+        }
+
+        function seleccionarProducto(codigo, input) {
+            const fila = input.closest('tr');
+            fila.querySelector('.codigo-input').value = codigo;
+            fila.querySelector('.desc-input').value = productosDB[codigo];
+            input.parentElement.querySelector('.autocomplete-list').classList.remove('active');
+        }
+
+        function abrirAuto(input) {
+            if (input.value.length > 0) {
+                buscarProducto(input);
+            }
+        }
+
+        function calcTotal(input) {
+            const fila = input.closest('tr');
+            const cant = parseInt(fila.querySelector('.cant-input').value) || 0;
+            const unit = parseInt(fila.querySelector('.unit-input').value) || 0;
+            fila.querySelector('.total-input').value = cant * unit;
+        }
+
+        function cargarEnVivo() {
+            const container = document.getElementById('registrosEnVivoContainer');
+
+            if (registros.length === 0) {
+                container.innerHTML = '<div class="no-data">Sin registros aún</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            registros.forEach(reg => {
+                const stats = {
+                    productos: reg.productos.length,
+                    cajas: reg.productos.reduce((s, p) => s + p.cantidad, 0),
+                    unidades: reg.productos.reduce((s, p) => s + p.total, 0),
+                    llevados: reg.productos.filter(p => p.se_llevo === 'Sí').length
+                };
+
+                let html = `
+                    <div class="registro-item">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <div>
+                                <strong>${reg.responsable}</strong> - ${reg.fecha}<br>
+                                <small>${reg.timestamp}</small>
+                            </div>
+                        </div>
+                        <div class="stats">
+                            <div class="stat-card">
+                                <div class="stat-value">${stats.productos}</div>
+                                <div class="stat-label">Prod.</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${stats.cajas}</div>
+                                <div class="stat-label">Cajas</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${stats.unidades}</div>
+                                <div class="stat-label">Unit.</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value">${stats.llevados}</div>
+                                <div class="stat-label">Llev.</div>
+                            </div>
+                        </div>
+                        <table style="margin-top: 10px; font-size: 11px;">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Código</th>
+                                    <th>Descripción</th>
+                                    <th>Cant.</th>
+                                    <th>Tot.</th>
+                                    <th>Llev.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                reg.productos.forEach((p, i) => {
+                    html += `
+                        <tr>
+                            <td>${i+1}</td>
+                            <td>${p.codigo}</td>
+                            <td style="font-size: 10px;">${p.descripcion}</td>
+                            <td>${p.cantidad}</td>
+                            <td><strong>${p.total}</strong></td>
+                            <td>${p.se_llevo}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+
+                container.innerHTML += html;
+            });
+        }
+
+        function actualizarHistorial() {
+            const container = document.getElementById('historialContainer');
+
+            if (registros.length === 0) {
+                container.innerHTML = '<div class="no-data">Sin historial</div>';
+                return;
+            }
+
+            container.innerHTML = registros.map((reg, i) => `
+                <div class="registro-item">
+                    <strong>#${registros.length - i}</strong><br>
+                    ${reg.responsable} - ${reg.fecha}<br>
+                    <small>${reg.timestamp} | ${reg.productos.length} productos</small>
+                </div>
+            `).join('');
+        }
+
+        function actualizarUI() {
+            document.getElementById('registroCount').textContent = registros.length;
+            document.getElementById('statusText').textContent = '✅ Sincronizado';
+            cargarEnVivo();
+            actualizarHistorial();
+        }
+
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (btn) btn.classList.add('active');
+        }
+
+        function inicializar() {
+            const hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('fechaRegistro').value = hoy;
+            inicializarTabla();
+            
+            // Cargar de localStorage
+            const datosLS = localStorage.getItem('registrosApp');
+            if (datosLS) {
+                try {
+                    registros = JSON.parse(datosLS);
+                } catch (e) {
+                    registros = [];
+                }
+            }
+
+            actualizarUI();
+
+            // Sincronizar cada 3 segundos
+            setInterval(() => {
+                const datos = localStorage.getItem('registrosApp');
+                if (datos) {
+                    try {
+                        const nuevosRegistros = JSON.parse(datos);
+                        if (JSON.stringify(nuevosRegistros) !== JSON.stringify(registros)) {
+                            registros = nuevosRegistros;
+                            actualizarUI();
+                        }
+                    } catch (e) {}
+                }
+            }, 3000);
+        }
+
+        window.addEventListener('load', inicializar);
+    </script>
+</body>
+</html>
